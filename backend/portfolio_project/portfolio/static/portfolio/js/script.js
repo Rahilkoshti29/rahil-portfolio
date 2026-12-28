@@ -52,7 +52,7 @@ window.addEventListener("scroll", () => {
 });
 
 /* ── Typed text ── */
-const words = ['App Developer', 'Flutter Developer', 'Full Stack Enthusiast', 'Problem Solver'];
+const words = ['App Developer', 'Automation Intern', 'Flutter Developer', 'Full Stack Enthusiast', 'Problem Solver'];
 let wi = 0, ci = 0, del = false;
 const el = document.getElementById('typed');
 function type() {
