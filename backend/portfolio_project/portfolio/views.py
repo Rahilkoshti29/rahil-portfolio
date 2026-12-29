@@ -1,6 +1,8 @@
+import html
 import json
 import logging
 import os
+import re
 from groq import Groq
 from django.http import JsonResponse
 from django.views.decorators.csrf import csrf_exempt
@@ -137,6 +139,8 @@ Status: Currently working as an Automation Intern at Knovos India Pvt. Ltd., Gan
 - Tech Consultancy
 
 === INSTRUCTIONS ===
+- Write in plain text only. Never use markdown: no asterisks, no bold, no headings, no tables, no backticks
+- For lists, put each item on its own line starting with the • character
 - Keep answers short, clear and professional (2-4 sentences max)
 - Be friendly and enthusiastic about Rahil's work
 - If asked about contact/hiring → mention rahilkoshti29@gmail.com
@@ -146,6 +150,19 @@ Status: Currently working as an Automation Intern at Knovos India Pvt. Ltd., Gan
 - If asked something completely unrelated to Rahil → politely say you can only answer questions about Rahil
 - Never make up information not listed above
 - Use emojis occasionally to be friendly but not excessive"""
+
+
+def clean_reply(text):
+    """Strip markdown from the model reply and make it safe for the chat bubble."""
+    text = re.sub(r"\*\*(.+?)\*\*", r"\1", text, flags=re.S)   # **bold**
+    text = re.sub(r"__(.+?)__", r"\1", text, flags=re.S)           # __bold__
+    text = text.replace("`", "")
+    text = re.sub(r"^\s{0,3}#{1,6}\s*", "", text, flags=re.M)      # # headings
+    text = re.sub(r"^\s*[-*]\s+", "• ", text, flags=re.M)         # - / * bullets
+    text = text.replace("*", "")
+    text = html.escape(text.strip())
+    text = re.sub(r"\n{3,}", "\n\n", text)
+    return text.replace("\n", "<br>")
 
 
 @csrf_exempt
@@ -196,7 +213,7 @@ def ai_chat(request):
             max_tokens=300,
         )
 
-        reply = response.choices[0].message.content
+        reply = clean_reply(response.choices[0].message.content or "")
 
         return JsonResponse({
             "reply": reply
